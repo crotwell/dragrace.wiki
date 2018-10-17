@@ -8,16 +8,22 @@ Welcome to the dragrace wiki!
 * [Raspberry Pi 3](https://www.adafruit.com/product/3055) We used these with the USB XBee plus biult in WiFi for the inital clock syncing. We thought about just using WiFi for the data transmission but the range was too small for the racetrack.
 * USB lithium battery to provide power to the Pis, but any USB compatible power option would work.
 
-### Software
-
-* [Adafruit_CircuitPython_MMA8451](https://github.com/crotwell/Adafruit_CircuitPython_MMA8451) Modified to allow access to the FIFO buffer.
+### Software on Pi
 
 * [Raspbian Stretch Lite](https://www.raspberrypi.org/downloads/raspbian/) Don't install more than you need.
-* [Java](http://java.com) Java JDK8, not you probably want the JDK, not the JRE.
+* [Adafruit Blinka](https://github.com/adafruit/Adafruit_Blinka) allows CircuitPython stuff to run on Pi
+* [Adafruit_CircuitPython_MMA8451](https://github.com/crotwell/Adafruit_CircuitPython_MMA8451) Modified to allow access to the FIFO buffer, only on the Pis.
+* [Dragrace](https://github.com/crotwell/dragrace) the sensorNode subdirectory
+
+### Software on Laptop
+* [XCTL](https://www.digi.com/products/xbee-rf-solutions/xctu-software/xctu) XBee config utility from Digi
+* [Java](http://java.com) Java JDK8, not you probably want the JDK, not the JRE, only on the laptop.
+* [Dragrace](https://github.com/crotwell/dragrace) the centralArchive and wwwStatus subdirectories
+* git, although you can download from github by hand if needed.
 
 ### Raspbian Install and Extras
 
-Run `sudo raspi-config` and
+Install Raspbian Stretch Lite per the RaspberryPi.org [instructions](https://www.raspberrypi.org/documentation/installation/installing-images/README.md). Log in to the Pi and run `sudo raspi-config` and
 * change password
 * Change locale to EN_US UTF8
 * Change timezone to UTC
@@ -42,6 +48,8 @@ sudo systemctl enable mma8451.service
 ```
  
 Run `i2cdetect -y 1` to verify MMA8451 is hooked up and i2c is enabled, after hooking it up of course.
+
+The `systemctl enable` command causes the python script to execute on boot. You can manually stop it with `sudo systemctl stop mma8451.service` and then start it with `sudo systemctl start mma8451.service`. Also, it can be run directly from the dragrace/sensorNode directory with `python3 MMA8451.py` and a `q` will exit.
 
 ### XBee
 
@@ -79,5 +87,91 @@ Power | Grd | Vout | T2 | T1 | SCL | SDA | x
 ------|-----|------|----|----|-----|-----|---
 Red   | Black |    |    | Green | Yellow | Blue |
 
+### Laptop setup
 
+Probably best to create a new directory called `RUN` or something parallel inside dragrace.
+```
+cd dragrace
+mkdir RUN
+git clone https://github.com/iris-edu/ringserver.git
+cd ringserver
+make
+cp ringserver ../RUN/.
+cd ..
+cd centralArchive
+gradle explodeBin
+cp -r build/explode/* ../RUN/.
+cp ringserver.conf ../RUN
+cd ../RUN
+mkdir Data
+mkdir ring
+cp -r ../wwwStatus/* Data/.
+```
+Then you likely want to have one shell window to run ringserver with `cd dragrace/RUN ; ./ringserver ringserver.conf`
 
+In a second Terminal window `cd dragrace/RUN ; bin/horseyTime`
+
+Within the horseyTime window while it is running you can do things like:
+```
+ help
+Known commands are: q nd stop start status gain sps queue help
+status
+Sent to 0x02,0xdf
+Send Command: status to 1 xbees.
+Info: XB01 stopped
+gain
+Sent to 0x02,0xdf
+Send Command: gain to 1 xbees.
+Info: XB01 gain=2
+sps
+Sent to 0x02,0xdf
+Send Command: sps to 1 xbees.
+Info: XB01 sps=50
+queue
+Sent to 0x02,0xdf
+Send Command: queue to 1 xbees.
+Info: XB01 queue=0
+start
+Sent to 0x02,0xdf
+Send Command: start to 1 xbees.
+Info: XB01 started
+status
+Sent to 0x02,0xdf
+Send Command: status to 1 xbees.
+Info: XB01 started
+```
+
+where the commands are:
+
+Command | Desc
+--------|------
+help    | print help message
+nd      | broadcast node discover packet to remote xbees, which will them cause a line to print as they respond
+status  | each Pi responds with its current stop/start status
+gain    | each Pi responds with its gain, ie max range, 2g, 4g or 8g
+sps     | each Pi responds with its current sample rate, 200, 100, 50, 12.5, ...
+start   | start sending data from any Pi that is not already sending
+stop    | stop sending data. Note data is saved locally on the Pi in raw format even after a stop
+queue   | size of the send queue on each Pi, hopefully zero
+q       | quit horseyTime
+
+We found it helpful to have the controller XBee powered on first, and to keep it powered on, so using a USB hub may be helpful on the laptop as the XBee dongle is wide and interferes with the power and/or monitor plug.
+
+### Status
+
+The ringserver, via the .conf file, displays web pages at [http://localhost:8081](http://localhost:8081) and the pages are:
+* [http://localhost:8081/dragrace.html](http://localhost:8081/dragrace.html) - displays 1 hour of data, currently you have to edit the js to change the hour/station. Yes this is bad.
+* [http://localhost:8081/realtime.html](http://localhost:8081/realtime.html) - display realtime data as it flows for one station, has a chooser but the list of stations is only in the js.
+* [http://localhost:8081/allrealtime.html](http://localhost:8081/allrealtime.html) - displays realtime for one channel from all stations, list is also in the js.
+
+Future work, but would these web pages really need cleaning up and better configuration/automation.
+
+***
+
+# Buyer Beware
+
+All these instructions are based on scraps of paper and my memory after the fact. Hopefully they are mostly correct, but there is a good chance of mistakes, omissions and downright lies, so be careful.
+
+Enjoy...
+
+🏇 🐝 
