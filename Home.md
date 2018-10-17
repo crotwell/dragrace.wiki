@@ -69,9 +69,9 @@ Col1   | Col2
 Red    |
 Blue   |
 Yellow |
-       |
+ skip  |
 Black  |
-       | Green
+ skip  | Green
 
 And on the MMA8451 
 
