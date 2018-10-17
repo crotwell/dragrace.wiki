@@ -46,7 +46,9 @@ sudo cp mma8451.service /etc/systemd/system/.
 sudo systemctl enable mma8451.service
 
 ```
- 
+
+We set up the Pi's WiFi to connect to a MyFi cell internet access thingy, and booted each Pi near the MyFi and waited (10 minutes, or more...) to try to give NTP a chance to sync the Pi's clock before deploying them around the track. More or less works, but of course if there is a power cycle, you lose time, and if the batteries need to be swapped, the process starts all over again. Would be very nice to tunnel NTP or some timekeeping info across the XBees, one day.
+
 Run `i2cdetect -y 1` to verify MMA8451 is hooked up and i2c is enabled, after hooking it up of course.
 
 The `systemctl enable` command causes the python script to execute on boot. You can manually stop it with `sudo systemctl stop mma8451.service` and then start it with `sudo systemctl start mma8451.service`. Also, it can be run directly from the dragrace/sensorNode directory with `python3 MMA8451.py` and a `q` will exit.
@@ -156,6 +158,8 @@ queue   | size of the send queue on each Pi, hopefully zero
 q       | quit horseyTime
 
 We found it helpful to have the controller XBee powered on first, and to keep it powered on, so using a USB hub may be helpful on the laptop as the XBee dongle is wide and interferes with the power and/or monitor plug.
+
+The Pis boot up into `stop` mode, and so will record locally but not send data to the central laptop until they receive a `start` command from horseyTime.
 
 ### Status
 
