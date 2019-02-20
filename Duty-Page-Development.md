@@ -9,3 +9,9 @@ A useful html and javascript intro is:
 https://developer.mozilla.org/en-US/docs/Web/HTML
 and
 https://developer.mozilla.org/en-US/docs/Web/JavaScript
+
+The Datalink Protocol
+https://github.com/iris-edu/libdali/blob/master/doc/DataLink.protocol
+
+Ringserver
+https://github.com/iris-edu/ringserver
