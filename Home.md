@@ -34,7 +34,7 @@ Install Raspbian Stretch Lite per the RaspberryPi.org [instructions](https://www
 ```
 sudo apt-get update
 sudo apt-get upgrade
-sudo apt-get install python3-pip i2c-tools python3-gpiozero git apache2 ntp
+sudo apt-get install python3-netifaces python3-pip i2c-tools python3-gpiozero git apache2 ntp
 pip3 install digi-xbee adafruit-blinka
 git clone https://github.com/crotwell/Adafruit_CircuitPython_MMA8451
 cd Adafruit_CircuitPython_MMA8451
